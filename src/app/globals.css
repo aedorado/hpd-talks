@@ -1666,6 +1666,16 @@ body {
   flex-wrap: wrap;
 }
 
+.continue-actions > button {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1;
+}
+
 .btn-resume {
   display: inline-flex;
   align-items: center;

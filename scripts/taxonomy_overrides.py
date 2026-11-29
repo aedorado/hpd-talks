@@ -406,8 +406,6 @@ def get_speaker(yt_id: str, index: int = 0) -> str:
         return SPEAKER_BY_YT_ID[yt_id]
     if 1 <= index <= 20:
         return "HH Gour Govinda Swami"
-    if index in (32, 33, 34):
-        return "HG Madhavananda Das"
     return "HG Hari Parshad Das"
 
 

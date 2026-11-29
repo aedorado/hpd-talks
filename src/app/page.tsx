@@ -164,6 +164,8 @@ export default function Home() {
     setActiveSpeaker,
     activeChannel,
     setActiveChannel,
+    activeLanguage,
+    setActiveLanguage,
     activeSort,
     setActiveSort,
     viewMode,
@@ -172,6 +174,7 @@ export default function Home() {
     subcategories,
     speakers,
     channels,
+    languages,
     filteredLectures,
     resetAllFilters,
   } = useFilters({
@@ -410,6 +413,9 @@ export default function Home() {
               activeChannel={activeChannel}
               onChannelChange={setActiveChannel}
               channels={channels}
+              activeLanguage={activeLanguage}
+              onLanguageChange={setActiveLanguage}
+              languages={languages}
               activeSort={activeSort}
               onSortChange={setActiveSort}
               viewMode={viewMode}

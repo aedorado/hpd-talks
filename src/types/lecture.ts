@@ -11,6 +11,7 @@ export interface Lecture {
   yt_id: string;
   catalog_id: string;
   speaker: string;
+  language?: string;
   index: number;
   title: string;
   category: string;

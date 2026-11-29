@@ -18,8 +18,9 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
   const [activeSubcategory, setActiveSubcategory] = useState('all');
   const [activeSpeaker, setActiveSpeaker] = useState('all');
   const [activeChannel, setActiveChannel] = useState('all');
+  const [activeLanguage, setActiveLanguage] = useState('all');
   const [activeSort, setActiveSort] = useState<SortOption>('reverse');
-  const [viewMode, setViewModeState] = useState<ViewMode>('list');
+  const [viewMode, setViewModeState] = useState<ViewMode>('grid');
 
   // Load viewMode preference from localStorage
   useEffect(() => {
@@ -73,6 +74,14 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
     return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [lectures]);
 
+  const languages = useMemo(() => {
+    const set = new Set<string>();
+    lectures.forEach((l) => {
+      if (l.language) set.add(l.language);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  }, [lectures]);
+
   // Main filtering & sorting pipeline
   const filteredLectures = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -89,9 +98,10 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
       if (activeCategory !== 'all' && l.category !== activeCategory) return false;
       if (activeSubcategory !== 'all' && l.subcategory !== activeSubcategory) return false;
 
-      // Speaker & Channel
+      // Speaker, Channel & Language
       if (activeSpeaker !== 'all' && l.speaker !== activeSpeaker) return false;
       if (activeChannel !== 'all' && l.channel !== activeChannel) return false;
+      if (activeLanguage !== 'all' && l.language !== activeLanguage) return false;
 
       // Search query filter
       if (q) {
@@ -129,6 +139,7 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
     activeSubcategory,
     activeSpeaker,
     activeChannel,
+    activeLanguage,
     activeSort,
     heardSet,
     starredSet,
@@ -141,6 +152,7 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
     setActiveSubcategory('all');
     setActiveSpeaker('all');
     setActiveChannel('all');
+    setActiveLanguage('all');
     setActiveSort('reverse');
   }, []);
 
@@ -157,6 +169,8 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
     setActiveSpeaker,
     activeChannel,
     setActiveChannel,
+    activeLanguage,
+    setActiveLanguage,
     activeSort,
     setActiveSort,
     viewMode,
@@ -165,6 +179,7 @@ export function useFilters({ lectures, heardSet, starredSet }: UseFiltersProps) 
     subcategories,
     speakers,
     channels,
+    languages,
     filteredLectures,
     resetAllFilters,
   };

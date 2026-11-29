@@ -11,7 +11,6 @@ export const STORAGE_KEYS = {
 export const BATCH_SIZE = 36;
 
 export const FILTER_CHIPS = [
-  { label: '✨ Recent (Nashik)', category: 'Festivals & Temple Seva' },
   { label: '📖 Upadeshamrta', category: 'Upadeshamrta (Seminar)' },
   { label: '🌺 Siksastakam', category: 'Caitanya Siksastakam (Seminar)' },
   { label: '🐚 Srimad Bhagavatam', category: 'Srimad Bhagavatam' },

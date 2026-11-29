@@ -222,19 +222,23 @@ CATEGORY_OVERRIDES = {
     ),
     "T0CQhwWQfng": (
         "Gaudiya Vaishnava Vaishishtya (Seminar)",
-        "Gaudiya Vaishnava Vaishishtya (4-Part Series)",
+        "Gaudiya Vaishnava Vaishishtya (5-Part Series)",
     ),
     "QS7w2vJb9XY": (
         "Gaudiya Vaishnava Vaishishtya (Seminar)",
-        "Gaudiya Vaishnava Vaishishtya (4-Part Series)",
+        "Gaudiya Vaishnava Vaishishtya (5-Part Series)",
     ),
     "IJJ_6hHIiWc": (
         "Gaudiya Vaishnava Vaishishtya (Seminar)",
-        "Gaudiya Vaishnava Vaishishtya (4-Part Series)",
+        "Gaudiya Vaishnava Vaishishtya (5-Part Series)",
     ),
     "qGCaQ4rlcy0": (
         "Gaudiya Vaishnava Vaishishtya (Seminar)",
-        "Gaudiya Vaishnava Vaishishtya (4-Part Series)",
+        "Gaudiya Vaishnava Vaishishtya (5-Part Series)",
+    ),
+    "1DDjqm4u60E": (
+        "Gaudiya Vaishnava Vaishishtya (Seminar)",
+        "Gaudiya Vaishnava Vaishishtya (5-Part Series)",
     ),
     "ngIQl08iFgA": (
         "Sharad Poornima (Seminar)",

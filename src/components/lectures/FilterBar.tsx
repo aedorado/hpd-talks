@@ -27,6 +27,9 @@ interface FilterBarProps {
   activeChannel: string;
   onChannelChange: (channel: string) => void;
   channels: string[];
+  activeLanguage: string;
+  onLanguageChange: (language: string) => void;
+  languages: string[];
   activeSort: SortOption;
   onSortChange: (sort: SortOption) => void;
   viewMode: ViewMode;
@@ -54,6 +57,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   activeChannel,
   onChannelChange,
   channels,
+  activeLanguage,
+  onLanguageChange,
+  languages,
   activeSort,
   onSortChange,
   viewMode,
@@ -69,6 +75,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     activeSubcategory !== 'all' ||
     activeSpeaker !== 'all' ||
     activeChannel !== 'all' ||
+    activeLanguage !== 'all' ||
     activeSort !== 'reverse';
 
   const showSubcategories = subcategories.length > 0 && activeCategory !== 'all';
@@ -243,6 +250,23 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 {channels.map((ch) => (
                   <option key={ch} value={ch}>
                     {ch}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Language Select */}
+            <div className="custom-select-wrap">
+              <label htmlFor="languageSelect">Language:</label>
+              <select
+                id="languageSelect"
+                value={activeLanguage}
+                onChange={(e) => onLanguageChange(e.target.value)}
+              >
+                <option value="all">All Languages</option>
+                {languages.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {lang}
                   </option>
                 ))}
               </select>

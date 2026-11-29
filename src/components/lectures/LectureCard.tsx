@@ -154,6 +154,11 @@ export const LectureCard: React.FC<LectureCardProps> = ({
                 <span>⏱️ {lecture.duration}</span>
               </span>
             )}
+            {lecture.language && (
+              <span className="card-meta-item card-language" title={`Language: ${lecture.language}`}>
+                <span>🌐 {lecture.language}</span>
+              </span>
+            )}
             {showChannel && (
               <span className="card-meta-item card-channel" title={`Channel: ${lecture.channel}`}>
                 <span>{lecture.channel}</span>

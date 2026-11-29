@@ -31,6 +31,51 @@ def extract_yt_id(url: str) -> str:
     return match.group(1) if match else ""
 
 
+def classify_language(title: str, category: str, channel: str) -> str:
+    """Classify a lecture as 'English' or 'Hindi' based on series, title, and channel."""
+    t = title.lower()
+    ch = channel.lower()
+
+    if category == "Caitanya Siksastakam (Seminar)":
+        return "English"
+    if category == "Upadeshamrta (Seminar)":
+        if "hindi" in t or "हिन्दी" in title or "हिंदी" in title:
+            return "Hindi"
+        return "English"
+    if category in ("Sharad Poornima (Seminar)", "Gaudiya Vaishnava Vaishishtya (Seminar)"):
+        return "Hindi"
+
+    if "english" in t and "hindi" not in t:
+        return "English"
+    if "hindi" in t or "हिन्दी" in title or "हिंदी" in title:
+        return "Hindi"
+
+    if re.search(r"[\u0900-\u097F]", title):
+        return "Hindi"
+
+    if re.search(r"\b(pravachan|vyakhya|shravanotsav|vishesh|mahima|charitra|bhagwat)\b", t):
+        return "Hindi"
+    if re.search(r"\bkatha\b", t) and any(
+        k in ch
+        for k in (
+            "ravet",
+            "nashik",
+            "goregaon",
+            "vrindavan",
+            "parthsarthi",
+            "sunday program",
+            "ujjain",
+            "pune",
+            "mumbai",
+            "chowpatty",
+            "juhu",
+        )
+    ):
+        return "Hindi"
+
+    return "English"
+
+
 def main():
     source_file = MASTER_CSV if os.path.exists(MASTER_CSV) else FALLBACK_CSV
     if not os.path.exists(source_file):
@@ -63,8 +108,11 @@ def main():
             if cat_override:
                 category, subcategory = cat_override
 
-            # Resolve speaker
+            # Resolve speaker & language
             speaker = row.get("Speaker") or get_speaker(yt_id, idx)
+            language = (row.get("Language") or "").strip() or classify_language(
+                title.strip(), category.strip(), channel.strip()
+            )
             catalog_id = get_catalog_id(yt_id, idx, speaker)
             primary_id = yt_id if yt_id else catalog_id
 
@@ -73,6 +121,7 @@ def main():
                 "yt_id": yt_id,
                 "catalog_id": catalog_id,
                 "speaker": speaker,
+                "language": language,
                 "index": idx,
                 "title": title.strip(),
                 "category": category.strip(),

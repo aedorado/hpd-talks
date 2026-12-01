@@ -401,11 +401,11 @@ def main():
 
             rows.append(
                 {
-                    "Index": len(rows) + 1,
                     "Title": title,
                     "Speaker": speaker,
                     "Category": category,
                     "Subcategory": subcategory,
+                    "Language": "",
                     "Upload Date": upload_date,
                     "Duration": duration,
                     "Channel": channel,
@@ -445,15 +445,12 @@ def main():
                 r.get("Title", ""),
             )
         )
-        for idx, row in enumerate(rows, 1):
-            row["Index"] = idx
-
         fieldnames = [
-            "Index",
             "Title",
             "Speaker",
             "Category",
             "Subcategory",
+            "Language",
             "Upload Date",
             "Duration",
             "Channel",
@@ -461,7 +458,7 @@ def main():
             "URL",
         ]
         with open(OUTPUT_FILE, "w", newline="", encoding="utf-8-sig") as f:
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
             writer.writerows(rows)
         log_event(f"✓ Saved updated database to {OUTPUT_FILE} ({len(rows)} total)")

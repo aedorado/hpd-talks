@@ -311,11 +311,11 @@ def main():
         speaker = get_speaker(vid)
 
         row_dict = {
-            "Index": len(existing_rows) + len(added_rows) + 1,
             "Title": title,
             "Speaker": speaker,
             "Category": category,
             "Subcategory": subcategory,
+            "Language": "",
             "Upload Date": upload_date,
             "Duration": duration,
             "Channel": channel,
@@ -345,15 +345,12 @@ def main():
             )
         )
 
-        for idx, r in enumerate(all_rows, 1):
-            r["Index"] = idx
-
         fieldnames = [
-            "Index",
             "Title",
             "Speaker",
             "Category",
             "Subcategory",
+            "Language",
             "Upload Date",
             "Duration",
             "Channel",
@@ -361,7 +358,7 @@ def main():
             "URL",
         ]
         with open(CSV_FILE, "w", newline="", encoding="utf-8-sig") as f:
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
             writer.writerows(all_rows)
 

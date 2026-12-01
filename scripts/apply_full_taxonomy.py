@@ -578,16 +578,15 @@ def main():
     )
 
     for idx, r in enumerate(rows, 1):
-        r["Index"] = idx
         vid = extract_yt_id(r.get("URL") or "")
         r["Speaker"] = get_speaker(vid, idx)
 
     fieldnames = [
-        "Index",
         "Title",
         "Speaker",
         "Category",
         "Subcategory",
+        "Language",
         "Upload Date",
         "Duration",
         "Channel",
@@ -596,7 +595,7 @@ def main():
     ]
 
     with open(CSV_FILE, mode="w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
 

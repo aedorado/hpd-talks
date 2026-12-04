@@ -44,6 +44,10 @@ export const ShortsPlayerModal: React.FC<ShortsPlayerModalProps> = ({
   if (!short) return null;
 
   const ytId = short.yt_id || short.id;
+  const originParam =
+    typeof window !== 'undefined' && window.location.origin
+      ? `&origin=${encodeURIComponent(window.location.origin)}`
+      : '';
 
   return (
     <div className="shorts-player-modal active" id="shortsPlayerModal" aria-hidden="false">
@@ -66,9 +70,10 @@ export const ShortsPlayerModal: React.FC<ShortsPlayerModalProps> = ({
         <div className="shorts-video-wrap">
           <iframe
             id="shortsIframe"
-            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&enablejsapi=1&rel=0`}
+            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1${originParam}`}
             title="YouTube Shorts player"
             frameBorder="0"
+            referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />

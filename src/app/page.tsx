@@ -124,6 +124,7 @@ export default function Home() {
     playbackRate,
     isVideoExpanded,
     initialStartTime,
+    shouldAutoplay,
     iframeRef,
     isSeekingRef,
     play,
@@ -146,6 +147,9 @@ export default function Home() {
     },
     onPlay: (ytId) => {
       setLastPlayed(ytId);
+    },
+    onError: () => {
+      showToast('YouTube blocked embedded playback here — click "Open in YouTube ↗"');
     },
     getProgress,
   });
@@ -233,7 +237,7 @@ export default function Home() {
       const targetId = hash.replace('#v=', '').trim();
       const targetLecture = allLectures.find((l) => (l.yt_id || l.id) === targetId);
       if (targetLecture) {
-        setTimeout(() => play(targetLecture, { showVideo: true }), 150);
+        setTimeout(() => play(targetLecture, { showVideo: true, autoplay: false }), 150);
       }
     } else if (hash && hash.startsWith('#s=')) {
       const targetShortId = hash.replace('#s=', '').trim();
@@ -492,6 +496,7 @@ export default function Home() {
         playbackRate={playbackRate}
         isVideoExpanded={isVideoExpanded}
         initialStartTime={initialStartTime}
+        shouldAutoplay={shouldAutoplay}
         isHeard={activeLecture ? heardSet.has(activeLecture.yt_id || activeLecture.id) : false}
         isStarred={activeLecture ? starredSet.has(activeLecture.yt_id || activeLecture.id) : false}
         iframeRef={iframeRef}

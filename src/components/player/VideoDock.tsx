@@ -5,12 +5,21 @@ import React, { useMemo } from 'react';
 interface VideoDockProps {
   ytId: string | null;
   startTime?: number;
+  autoplay?: boolean;
+  directUrl?: string;
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
   onSwitchToAudio: () => void;
 }
 
-export const VideoDock: React.FC<VideoDockProps> = ({ ytId, startTime = 0, iframeRef, onSwitchToAudio }) => {
-  // Reconstruct iframe src when ytId changes, including initial start time and origin
+export const VideoDock: React.FC<VideoDockProps> = ({
+  ytId,
+  startTime = 0,
+  autoplay = true,
+  directUrl,
+  iframeRef,
+  onSwitchToAudio,
+}) => {
+  // Reconstruct iframe src when ytId or autoplay changes, including initial start time and origin
   const iframeSrc = useMemo(() => {
     if (!ytId) return '';
     const originParam =
@@ -18,9 +27,16 @@ export const VideoDock: React.FC<VideoDockProps> = ({ ytId, startTime = 0, ifram
         ? `&origin=${encodeURIComponent(window.location.origin)}`
         : '';
     const startParam = startTime > 0 ? `&start=${Math.floor(startTime)}` : '';
-    return `https://www.youtube.com/embed/${ytId}?autoplay=1&enablejsapi=1&rel=0${originParam}${startParam}`;
+    const autoplayParam = autoplay ? 1 : 0;
+    return `https://www.youtube.com/embed/${ytId}?autoplay=${autoplayParam}&enablejsapi=1&rel=0&playsinline=1${originParam}${startParam}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ytId]);
+  }, [ytId, autoplay]);
+
+  const fallbackYtUrl = ytId
+    ? `${directUrl || `https://www.youtube.com/watch?v=${ytId}`}${
+        startTime > 0 && !(directUrl || '').includes('t=') ? `${(directUrl || '').includes('?') ? '&' : '?'}t=${Math.floor(startTime)}s` : ''
+      }`
+    : '#';
 
   return (
     <div className="bp-video-dock" id="bpVideoDock">
@@ -28,16 +44,29 @@ export const VideoDock: React.FC<VideoDockProps> = ({ ytId, startTime = 0, ifram
         <div className="bp-video-header-left">
           <span className="bp-video-badge">📹 Video Mode</span>
         </div>
-        <button
-          className="bp-switch-audio-btn"
-          id="bpSwitchToAudioBtn"
-          type="button"
-          title="Switch to Audio Only"
-          onClick={onSwitchToAudio}
-        >
-          <span>Switch to Audio Only</span>
-          <span className="bp-chevron">∨</span>
-        </button>
+        <div className="bp-video-header-actions">
+          {ytId && (
+            <a
+              href={fallbackYtUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bp-video-yt-btn"
+              title="Open directly on YouTube if embedded player asks to sign in"
+            >
+              Open in YouTube ↗
+            </a>
+          )}
+          <button
+            className="bp-switch-audio-btn"
+            id="bpSwitchToAudioBtn"
+            type="button"
+            title="Switch to Audio Only"
+            onClick={onSwitchToAudio}
+          >
+            <span>Switch to Audio Only</span>
+            <span className="bp-chevron">∨</span>
+          </button>
+        </div>
       </div>
 
       <div className="bp-video-frame-container">
@@ -48,7 +77,8 @@ export const VideoDock: React.FC<VideoDockProps> = ({ ytId, startTime = 0, ifram
             src={iframeSrc}
             title="Katha Player"
             frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             onLoad={() => {
               try {

@@ -2786,6 +2786,29 @@ body.has-bottom-player {
   align-items: center;
 }
 
+.bp-video-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bp-video-yt-btn {
+  color: #fbbf24;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  transition: all 0.2s ease;
+}
+
+.bp-video-yt-btn:hover {
+  color: #ffffff;
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.6);
+}
+
 .bp-video-badge {
   font-size: 0.8rem;
   font-weight: 700;

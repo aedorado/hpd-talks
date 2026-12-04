@@ -8,10 +8,11 @@ interface UsePlayerProps {
   onProgress?: (ytId: string, currentTime: number, duration: number) => void;
   onLectureEnd?: (ytId: string) => void;
   onPlay?: (ytId: string) => void;
+  onError?: (errorCode: number) => void;
   getProgress?: (ytId: string) => number;
 }
 
-export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: UsePlayerProps = {}) {
+export function usePlayer({ onProgress, onLectureEnd, onPlay, onError, getProgress }: UsePlayerProps = {}) {
   const [activeLecture, setActiveLecture] = useState<Lecture | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -19,6 +20,7 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
   const [playbackRate, setPlaybackRate] = useState(1.0);
   const [isVideoExpanded, setIsVideoExpanded] = useState(true);
   const [initialStartTime, setInitialStartTime] = useState(0);
+  const [shouldAutoplay, setShouldAutoplay] = useState(true);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const isSeekingRef = useRef(false);
@@ -44,6 +46,9 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
 
   const onPlayRef = useRef(onPlay);
   onPlayRef.current = onPlay;
+
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   const getProgressRef = useRef(getProgress);
   getProgressRef.current = getProgress;
@@ -172,6 +177,10 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
             onLectureEndRef.current?.(activeLectureRef.current.yt_id || activeLectureRef.current.id);
           }
         }
+      } else if (data && data.event === 'onError' && typeof data.info === 'number') {
+        setIsPlaying(false);
+        isPlayingRef.current = false;
+        onErrorRef.current?.(data.info);
       }
     };
 
@@ -229,7 +238,7 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
   const play = useCallback(
     (
       lecture: Lecture,
-      { showVideo = true, startTime }: { showVideo?: boolean; startTime?: number } = {}
+      { showVideo = true, startTime, autoplay = true }: { showVideo?: boolean; startTime?: number; autoplay?: boolean } = {}
     ) => {
       const ytId = lecture.yt_id || lecture.id;
       const currentActiveYtId = activeLectureRef.current
@@ -242,7 +251,7 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
         if (typeof startTime === 'number') {
           seekTo(startTime);
         }
-        if (!isPlayingRef.current) {
+        if (autoplay && !isPlayingRef.current) {
           resume();
         }
         return;
@@ -260,8 +269,9 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
       setActiveLecture(lecture);
       activeLectureRef.current = lecture;
       setIsVideoExpanded(showVideo);
-      setIsPlaying(true);
-      isPlayingRef.current = true;
+      setShouldAutoplay(autoplay);
+      setIsPlaying(autoplay);
+      isPlayingRef.current = autoplay;
       setInitialStartTime(effectiveStartTime);
 
       setDuration(parsedDur);
@@ -313,6 +323,7 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, getProgress }: Use
     playbackRate,
     isVideoExpanded,
     initialStartTime,
+    shouldAutoplay,
     iframeRef,
     isSeekingRef,
     play,

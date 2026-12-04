@@ -13,6 +13,7 @@ interface DockedBottomPlayerProps {
   playbackRate: number;
   isVideoExpanded: boolean;
   initialStartTime?: number;
+  shouldAutoplay?: boolean;
   isHeard: boolean;
   isStarred: boolean;
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
@@ -40,6 +41,7 @@ export const DockedBottomPlayer: React.FC<DockedBottomPlayerProps> = ({
   playbackRate,
   isVideoExpanded,
   initialStartTime = 0,
+  shouldAutoplay = true,
   isHeard,
   isStarred,
   iframeRef,
@@ -89,6 +91,8 @@ export const DockedBottomPlayer: React.FC<DockedBottomPlayerProps> = ({
       <VideoDock
         ytId={ytId}
         startTime={initialStartTime}
+        autoplay={shouldAutoplay}
+        directUrl={activeLecture.url}
         iframeRef={iframeRef}
         onSwitchToAudio={() => onSetVideoExpanded(false)}
       />

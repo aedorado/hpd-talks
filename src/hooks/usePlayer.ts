@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Lecture } from '@/types/lecture';
 import { parseDurationToSeconds } from '@/lib/formatters';
+import type { YTPlayerInstance } from '@/lib/youtubeApi';
 
 interface UsePlayerProps {
   onProgress?: (ytId: string, currentTime: number, duration: number) => void;
@@ -23,6 +24,7 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, onError, getProgre
   const [shouldAutoplay, setShouldAutoplay] = useState(true);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
   const isSeekingRef = useRef(false);
 
   // Synchronous refs to avoid stale closure values during seeks and callbacks
@@ -53,8 +55,29 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, onError, getProgre
   const getProgressRef = useRef(getProgress);
   getProgressRef.current = getProgress;
 
-  // Send command to YouTube iframe via postMessage
+  // Send command to YouTube player (prefers official YT.Player API, falls back to postMessage)
   const sendIframeCommand = useCallback((command: string, args: any[] = []) => {
+    const player = ytPlayerRef.current;
+    if (player) {
+      try {
+        if (command === 'playVideo') {
+          player.playVideo();
+          return;
+        }
+        if (command === 'pauseVideo') {
+          player.pauseVideo();
+          return;
+        }
+        if (command === 'seekTo' && typeof args[0] === 'number') {
+          player.seekTo(args[0], Boolean(args[1] ?? true));
+          return;
+        }
+        if (command === 'setPlaybackRate' && typeof args[0] === 'number') {
+          player.setPlaybackRate(args[0]);
+          return;
+        }
+      } catch {}
+    }
     if (iframeRef.current && iframeRef.current.contentWindow) {
       try {
         iframeRef.current.contentWindow.postMessage(
@@ -65,60 +88,94 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, onError, getProgre
           }),
           '*'
         );
-      } catch (e) {}
+      } catch {}
     }
   }, []);
 
-  // Send initial listening handshake to YouTube iframe
-  const sendHandshake = useCallback(() => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      try {
-        iframeRef.current.contentWindow.postMessage('{"event":"listening"}', '*');
-      } catch (e) {}
+  const handlePlayerStateChange = useCallback((state: number) => {
+    if (state === 1) {
+      setIsPlaying(true);
+      isPlayingRef.current = true;
+    } else if (state === 2) {
+      setIsPlaying(false);
+      isPlayingRef.current = false;
+    } else if (state === 0) {
+      setIsPlaying(false);
+      isPlayingRef.current = false;
+      if (activeLectureRef.current) {
+        onLectureEndRef.current?.(activeLectureRef.current.yt_id || activeLectureRef.current.id);
+      }
     }
   }, []);
 
-  // Establish postMessage handshake with YouTube iframe
-  useEffect(() => {
-    if (!activeLecture) return;
-    sendHandshake();
-    const t1 = setTimeout(sendHandshake, 300);
-    const t2 = setTimeout(sendHandshake, 800);
-    const t3 = setTimeout(sendHandshake, 1600);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
-  }, [activeLecture, sendHandshake]);
+  const handlePlayerReady = useCallback((player: YTPlayerInstance) => {
+    ytPlayerRef.current = player;
+    try {
+      const dur = player.getDuration();
+      if (typeof dur === 'number' && dur > 0) {
+        durationRef.current = dur;
+        setDuration(dur);
+      }
+    } catch {}
+  }, []);
 
-  // Query playback time and duration every second while playing
+  const handlePlayerError = useCallback((code: number) => {
+    setIsPlaying(false);
+    isPlayingRef.current = false;
+    onErrorRef.current?.(code);
+  }, []);
+
+  // Poll time & duration via official YT.Player API (no postMessage spam) while playing
   useEffect(() => {
     if (!activeLecture || !isPlaying) return;
 
     const interval = setInterval(() => {
-      sendIframeCommand('getCurrentTime');
-      sendIframeCommand('getDuration');
+      const player = ytPlayerRef.current;
+      if (player) {
+        try {
+          const curr = player.getCurrentTime();
+          const dur = player.getDuration();
+          if (typeof dur === 'number' && dur > 0) {
+            durationRef.current = dur;
+            setDuration(dur);
+          }
+          if (typeof curr === 'number' && curr >= 0) {
+            currentTimeRef.current = curr;
+            if (!isSeekingRef.current) {
+              setCurrentTime(curr);
+            }
+            if (activeLectureRef.current) {
+              onProgressRef.current?.(
+                activeLectureRef.current.yt_id || activeLectureRef.current.id,
+                curr,
+                durationRef.current
+              );
+            }
+          }
+        } catch {}
+      } else if (iframeRef.current) {
+        sendIframeCommand('getCurrentTime');
+        sendIframeCommand('getDuration');
+      }
     }, 1000);
 
     return () => clearInterval(interval);
   }, [activeLecture, isPlaying, sendIframeCommand]);
 
-  // Listen to postMessage from YouTube iframe
+  // Listen to fallback postMessage events if iframe fallback is used
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      if (ytPlayerRef.current) return;
       let data = event.data;
       if (typeof data === 'string') {
         try {
           data = JSON.parse(data);
-        } catch (e) {
+        } catch {
           return;
         }
       }
 
-      // Only process infoDelivery (not initialDelivery which often resets currentTime to 0)
       if (data && data.event === 'infoDelivery' && data.info) {
-        // 1. Current Time delivery
         if (data.info.currentTime !== undefined && typeof data.info.currentTime === 'number') {
           const curr = data.info.currentTime;
           if (curr >= 0) {
@@ -126,67 +183,35 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, onError, getProgre
             if (!isSeekingRef.current) {
               setCurrentTime(curr);
             }
-            const currentDur = durationRef.current;
             if (activeLectureRef.current) {
               onProgressRef.current?.(
                 activeLectureRef.current.yt_id || activeLectureRef.current.id,
                 curr,
-                currentDur
+                durationRef.current
               );
             }
           }
         }
 
-        // 2. Duration delivery
         if (data.info.duration !== undefined && typeof data.info.duration === 'number' && data.info.duration > 0) {
           durationRef.current = data.info.duration;
           setDuration(data.info.duration);
         }
 
-        // 3. Player State delivery
         if (data.info.playerState !== undefined) {
-          if (data.info.playerState === 1) {
-            // Playing
-            setIsPlaying(true);
-            isPlayingRef.current = true;
-          } else if (data.info.playerState === 2) {
-            // Paused
-            setIsPlaying(false);
-            isPlayingRef.current = false;
-          } else if (data.info.playerState === 0) {
-            // Ended
-            setIsPlaying(false);
-            isPlayingRef.current = false;
-            if (activeLectureRef.current) {
-              onLectureEndRef.current?.(activeLectureRef.current.yt_id || activeLectureRef.current.id);
-            }
-          }
+          handlePlayerStateChange(data.info.playerState);
         }
       } else if (data && data.event === 'onStateChange') {
         const state = typeof data.info === 'number' ? data.info : data.info?.playerState;
-        if (state === 1) {
-          setIsPlaying(true);
-          isPlayingRef.current = true;
-        } else if (state === 2) {
-          setIsPlaying(false);
-          isPlayingRef.current = false;
-        } else if (state === 0) {
-          setIsPlaying(false);
-          isPlayingRef.current = false;
-          if (activeLectureRef.current) {
-            onLectureEndRef.current?.(activeLectureRef.current.yt_id || activeLectureRef.current.id);
-          }
-        }
+        if (typeof state === 'number') handlePlayerStateChange(state);
       } else if (data && data.event === 'onError' && typeof data.info === 'number') {
-        setIsPlaying(false);
-        isPlayingRef.current = false;
-        onErrorRef.current?.(data.info);
+        handlePlayerError(data.info);
       }
     };
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  }, [handlePlayerStateChange, handlePlayerError]);
 
   const pause = useCallback(() => {
     sendIframeCommand('pauseVideo');
@@ -325,7 +350,11 @@ export function usePlayer({ onProgress, onLectureEnd, onPlay, onError, getProgre
     initialStartTime,
     shouldAutoplay,
     iframeRef,
+    ytPlayerRef,
     isSeekingRef,
+    handlePlayerReady,
+    handlePlayerStateChange,
+    handlePlayerError,
     play,
     pause,
     resume,

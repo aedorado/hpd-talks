@@ -4,6 +4,7 @@ import React from 'react';
 import { Lecture } from '@/types/lecture';
 import { VideoDock } from './VideoDock';
 import { formatTime } from '@/lib/formatters';
+import type { YTPlayerInstance } from '@/lib/youtubeApi';
 
 interface DockedBottomPlayerProps {
   activeLecture: Lecture | null;
@@ -17,7 +18,11 @@ interface DockedBottomPlayerProps {
   isHeard: boolean;
   isStarred: boolean;
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
+  ytPlayerRef: React.MutableRefObject<YTPlayerInstance | null>;
   isSeekingRef: React.MutableRefObject<boolean>;
+  onPlayerReady?: (player: YTPlayerInstance) => void;
+  onPlayerStateChange?: (state: number) => void;
+  onPlayerError?: (code: number) => void;
   onTogglePlayPause: () => void;
   onStepSeek: (deltaSec: number) => void;
   onSeekTo: (sec: number) => void;
@@ -45,7 +50,11 @@ export const DockedBottomPlayer: React.FC<DockedBottomPlayerProps> = ({
   isHeard,
   isStarred,
   iframeRef,
+  ytPlayerRef,
   isSeekingRef,
+  onPlayerReady,
+  onPlayerStateChange,
+  onPlayerError,
   onTogglePlayPause,
   onStepSeek,
   onSeekTo,
@@ -94,6 +103,10 @@ export const DockedBottomPlayer: React.FC<DockedBottomPlayerProps> = ({
         autoplay={shouldAutoplay}
         directUrl={activeLecture.url}
         iframeRef={iframeRef}
+        ytPlayerRef={ytPlayerRef}
+        onPlayerReady={onPlayerReady}
+        onPlayerStateChange={onPlayerStateChange}
+        onPlayerError={onPlayerError}
         onSwitchToAudio={() => onSetVideoExpanded(false)}
       />
 

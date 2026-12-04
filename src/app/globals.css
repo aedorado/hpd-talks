@@ -2809,6 +2809,40 @@ body.has-bottom-player {
   border-color: rgba(251, 191, 36, 0.6);
 }
 
+.bp-video-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.35rem 0.9rem;
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+  font-size: 0.72rem;
+  color: #e2e8f0;
+  line-height: 1.35;
+}
+
+.bp-video-notice-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.78rem;
+  padding: 0.1rem 0.25rem;
+  flex-shrink: 0;
+}
+
+.bp-video-notice-close:hover {
+  color: #ffffff;
+}
+
+.bp-video-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .bp-video-badge {
   font-size: 0.8rem;
   font-weight: 700;

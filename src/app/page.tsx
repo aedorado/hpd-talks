@@ -126,7 +126,11 @@ export default function Home() {
     initialStartTime,
     shouldAutoplay,
     iframeRef,
+    ytPlayerRef,
     isSeekingRef,
+    handlePlayerReady,
+    handlePlayerStateChange,
+    handlePlayerError,
     play,
     togglePlayPause,
     seekTo,
@@ -500,7 +504,11 @@ export default function Home() {
         isHeard={activeLecture ? heardSet.has(activeLecture.yt_id || activeLecture.id) : false}
         isStarred={activeLecture ? starredSet.has(activeLecture.yt_id || activeLecture.id) : false}
         iframeRef={iframeRef}
+        ytPlayerRef={ytPlayerRef}
         isSeekingRef={isSeekingRef}
+        onPlayerReady={handlePlayerReady}
+        onPlayerStateChange={handlePlayerStateChange}
+        onPlayerError={handlePlayerError}
         onTogglePlayPause={togglePlayPause}
         onStepSeek={stepSeek}
         onSeekTo={seekTo}

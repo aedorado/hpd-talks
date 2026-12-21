@@ -7,7 +7,7 @@ export interface PlaybackProgress {
 }
 
 export type ViewMode = 'list' | 'grid';
-export type ContentMode = 'kathas' | 'shorts';
+export type ContentMode = 'kathas' | 'shorts' | 'qa';
 export type StatusFilter = 'all' | 'unheard' | 'heard' | 'starred';
 export type SortOption = 'default' | 'reverse' | 'titleAsc' | 'category';
 export type ThemeMode = 'light' | 'dark';

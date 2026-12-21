@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Lecture } from '@/types/lecture';
 import { PlaybackProgress } from '@/types/player';
 import { formatTime, formatDisplayDate } from '@/lib/formatters';
+import Link from 'next/link';
 
 interface ContinueHearingProps {
   lecture: Lecture | null;
@@ -123,6 +124,13 @@ export const ContinueHearing: React.FC<ContinueHearingProps> = ({
               <span>▶</span>
               <span>{hasProgress ? `Resume from ${progTimeStr}` : 'Resume Lecture'}</span>
             </button>
+
+            {lecture.has_transcript && (
+              <Link href={`/lecture/${lecture.yt_id || lecture.id}`} className="btn-stream-audio">
+                <span>📝</span>
+                <span>Transcript</span>
+              </Link>
+            )}
 
             <button
               className="btn-stream-audio"

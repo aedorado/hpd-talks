@@ -4,6 +4,7 @@ import React from 'react';
 import { Lecture } from '@/types/lecture';
 import { PlaybackProgress } from '@/types/player';
 import { formatTime, formatDisplayDate, copyToClipboard } from '@/lib/formatters';
+import Link from 'next/link';
 
 interface LectureCardProps {
   lecture: Lecture;
@@ -207,6 +208,17 @@ export const LectureCard: React.FC<LectureCardProps> = ({
           </button>
 
           <div className="card-sub-actions">
+            {lecture.has_transcript && (
+              <Link
+                href={`/lecture/${ytId}`}
+                className="btn-sub-action btn-transcript"
+                title="Read transcript"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span style={{ fontSize: '12px', fontWeight: 700 }}>Tx</span>
+              </Link>
+            )}
+
             <button
               className="btn-sub-action btn-stream-card"
               title="Stream Audio in Bottom Player (🎧)"

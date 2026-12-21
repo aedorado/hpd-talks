@@ -7,6 +7,7 @@ interface ModeNavProps {
   activeMode: ContentMode;
   kathasCount: number;
   shortsCount: number;
+  qaCount: number;
   onModeChange: (mode: ContentMode) => void;
 }
 
@@ -14,6 +15,7 @@ export const ModeNav: React.FC<ModeNavProps> = ({
   activeMode,
   kathasCount,
   shortsCount,
+  qaCount,
   onModeChange,
 }) => {
   return (
@@ -44,6 +46,20 @@ export const ModeNav: React.FC<ModeNavProps> = ({
           <span className="nav-mode-text">Shorts</span>
           <span className="nav-mode-count" id="navShortsCount">
             {shortsCount}
+          </span>
+        </button>
+
+        <button
+          className={`nav-mode-btn ${activeMode === 'qa' ? 'active' : ''}`}
+          id="tabQaBtn"
+          data-mode="qa"
+          title="Q&A Library"
+          onClick={() => onModeChange('qa')}
+        >
+          <span className="nav-mode-icon">❓</span>
+          <span className="nav-mode-text">Q&amp;A</span>
+          <span className="nav-mode-count" id="navQaCount">
+            {qaCount}
           </span>
         </button>
       </div>

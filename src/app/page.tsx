@@ -7,12 +7,14 @@ import { ContentMode } from '@/types/player';
 // Data imports
 import lecturesData from '@/../data/lectures.json';
 import shortsData from '@/../data/shorts.json';
+import qaData from '@/../data/qa.json';
 
 // Hooks
 import { useTheme } from '@/hooks/useTheme';
 import { useSadhana } from '@/hooks/useSadhana';
 import { useFilters } from '@/hooks/useFilters';
 import { usePlayer } from '@/hooks/usePlayer';
+import { parseLectureHash } from '@/lib/deeplink';
 
 // Components
 import { Header } from '@/components/layout/Header';
@@ -28,10 +30,12 @@ import { ShortsGrid } from '@/components/shorts/ShortsGrid';
 import { ShortsPlayerModal } from '@/components/shorts/ShortsPlayerModal';
 import { ResourcesModal } from '@/components/modals/ResourcesModal';
 import { BackupModal } from '@/components/modals/BackupModal';
+import { QaLibrary, QaItem } from '@/components/qa/QaLibrary';
 
 export default function Home() {
   const allLectures = useMemo(() => lecturesData as Lecture[], []);
   const allShorts = useMemo(() => shortsData as ShortItem[], []);
+  const allQa = useMemo(() => qaData as QaItem[], []);
 
   // Content mode: Kathas vs Shorts
   const [contentMode, setContentMode] = useState<ContentMode>('kathas');
@@ -237,11 +241,14 @@ export default function Home() {
     initialHashHandledRef.current = true;
 
     const hash = window.location.hash;
-    if (hash && hash.startsWith('#v=')) {
-      const targetId = hash.replace('#v=', '').trim();
-      const targetLecture = allLectures.find((l) => (l.yt_id || l.id) === targetId);
+    const lectureLink = parseLectureHash(hash);
+    if (lectureLink) {
+      const targetLecture = allLectures.find((l) => (l.yt_id || l.id) === lectureLink.id);
       if (targetLecture) {
-        setTimeout(() => play(targetLecture, { showVideo: true, autoplay: false }), 150);
+        setTimeout(
+          () => play(targetLecture, { showVideo: true, autoplay: false, startTime: lectureLink.t }),
+          150
+        );
       }
     } else if (hash && hash.startsWith('#s=')) {
       const targetShortId = hash.replace('#s=', '').trim();
@@ -256,14 +263,14 @@ export default function Home() {
   // Handle manual browser back/forward URL hash changes
   useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash;
-      if (hash && hash.startsWith('#v=')) {
-        const targetId = hash.replace('#v=', '').trim();
+      const lectureLink = parseLectureHash(window.location.hash);
+      if (lectureLink) {
         const activeYtId = activeLecture ? activeLecture.yt_id || activeLecture.id : null;
-        if (targetId && targetId !== activeYtId) {
-          const targetLecture = allLectures.find((l) => (l.yt_id || l.id) === targetId);
+        // Same lecture with a new time: play() seeks instead of reloading the iframe.
+        if (lectureLink.id !== activeYtId || lectureLink.t !== undefined) {
+          const targetLecture = allLectures.find((l) => (l.yt_id || l.id) === lectureLink.id);
           if (targetLecture) {
-            play(targetLecture, { showVideo: true });
+            play(targetLecture, { showVideo: true, startTime: lectureLink.t });
           }
         }
       }
@@ -375,11 +382,20 @@ export default function Home() {
         activeMode={contentMode}
         kathasCount={allLectures.length}
         shortsCount={allShorts.length}
+        qaCount={allQa.length}
         onModeChange={(mode) => setContentMode(mode)}
       />
 
       <main className="main-container">
-        {contentMode === 'kathas' ? (
+        {contentMode === 'qa' ? (
+          <QaLibrary
+            items={allQa}
+            onHearAnswer={(ytId, startSec) => {
+              const lecture = allLectures.find((l) => (l.yt_id || l.id) === ytId);
+              if (lecture) play(lecture, { showVideo: true, startTime: startSec });
+            }}
+          />
+        ) : contentMode === 'kathas' ? (
           <div id="kathasViewSection">
             <ContinueHearing
               lecture={lastPlayedLecture}

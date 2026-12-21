@@ -21,6 +21,7 @@ export interface Lecture {
   channel: string;
   url: string;
   thumbnail: string;
+  has_transcript?: boolean;
   resources?: LectureResource[];
 }
 

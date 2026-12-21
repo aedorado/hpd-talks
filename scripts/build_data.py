@@ -135,6 +135,10 @@ def main():
                 "thumbnail": f"https://img.youtube.com/vi/{yt_id}/mqdefault.jpg"
                 if yt_id
                 else "",
+                # Transcript pages exist only for lectures with public/transcripts/<yt_id>.json
+                "has_transcript": bool(yt_id) and os.path.exists(
+                    os.path.join(REPO_ROOT, "public", "transcripts", f"{yt_id}.json")
+                ),
             }
 
             if category.strip() == "Upadeshamrta (Seminar)":

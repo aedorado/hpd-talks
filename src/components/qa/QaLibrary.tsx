@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { buildIndex, lexicalScores } from '@/lib/qaSearch';
+import { buildSemanticIndex, cosine, type SemanticIndex } from '@/lib/qaSemantic';
 
 export interface QaItem {
   id: string;
@@ -29,14 +31,69 @@ const formatTime = (sec: number) => {
 
 export const QaLibrary: React.FC<QaLibraryProps> = ({ items, onHearAnswer }) => {
   const [query, setQuery] = useState('');
+  const [deep, setDeep] = useState(false);
+  const [deepState, setDeepState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [deepPct, setDeepPct] = useState(0);
+  const [queryVec, setQueryVec] = useState<number[] | null>(null);
+  const semantic = useRef<SemanticIndex | null>(null);
+
+  const index = useMemo(() => buildIndex(items), [items]);
+
+  // Download the model and embed all Q&A only after the user opts in.
+  useEffect(() => {
+    if (!deep || deepState !== 'idle') return;
+    setDeepState('loading');
+    buildSemanticIndex(items, setDeepPct)
+      .then((s) => {
+        semantic.current = s;
+        setDeepState('ready');
+      })
+      .catch(() => {
+        setDeep(false);
+        setDeepState('error');
+      });
+  }, [deep, deepState, items]);
+
+  // Embed the query (debounced) once the model is ready.
+  useEffect(() => {
+    const q = query.trim();
+    if (deepState !== 'ready' || !semantic.current || !q) {
+      setQueryVec(null);
+      return;
+    }
+    let cancelled = false;
+    const h = setTimeout(() => {
+      semantic.current!.embed(q).then((v) => {
+        if (!cancelled) setQueryVec(v);
+      });
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(h);
+    };
+  }, [query, deepState]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) return items;
-    return items.filter((it) =>
-      `${it.question} ${it.answer_summary} ${it.lecture_title}`.toLowerCase().includes(q)
-    );
-  }, [items, query]);
+    const lex = lexicalScores(q, index);
+    const vecs = deep && queryVec ? semantic.current?.vectors : null;
+    const scored: { it: QaItem; score: number }[] = [];
+    for (const it of items) {
+      const l = lex.get(it.id) ?? 0;
+      let score = l;
+      if (vecs) {
+        const v = vecs.get(it.id);
+        const sim = v && queryVec ? Math.max(0, cosine(queryVec, v)) : 0;
+        if (sim < 0.3 && l === 0) continue;
+        score = 0.5 * l + 0.5 * sim;
+      } else if (l === 0) {
+        continue;
+      }
+      scored.push({ it, score });
+    }
+    return scored.sort((a, b) => b.score - a.score).map((s) => s.it);
+  }, [items, query, index, deep, queryVec]);
 
   return (
     <section className="qa-library" aria-label="Q&A Library">
@@ -52,6 +109,24 @@ export const QaLibrary: React.FC<QaLibraryProps> = ({ items, onHearAnswer }) => 
           {filtered.length} of {items.length}
         </span>
       </div>
+      <label className="qa-deep">
+        <input
+          type="checkbox"
+          checked={deep}
+          disabled={deepState === 'loading'}
+          onChange={(e) => {
+            if (e.target.checked && deepState === 'error') setDeepState('idle');
+            setDeep(e.target.checked);
+          }}
+        />
+        <span>
+          Deeper search (matches meaning, not just words
+          {deepState === 'idle' && !deep ? '; one-time ~25 MB download' : ''})
+        </span>
+        {deepState === 'loading' && <span className="qa-deep-status">Loading model… {deepPct}%</span>}
+        {deepState === 'ready' && deep && <span className="qa-deep-status">On</span>}
+        {deepState === 'error' && <span className="qa-deep-status">Could not load the model. Tick to retry.</span>}
+      </label>
 
       {filtered.length === 0 ? (
         <p className="qa-empty">No Q&A matches “{query}”.</p>

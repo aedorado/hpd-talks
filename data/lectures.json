@@ -10904,7 +10904,7 @@
     "channel": "Hari Parshad Das",
     "url": "https://www.youtube.com/watch?v=BUfIYeJeooo",
     "thumbnail": "https://img.youtube.com/vi/BUfIYeJeooo/mqdefault.jpg",
-    "has_transcript": false
+    "has_transcript": true
   },
   {
     "id": "dBtCw2SWnmQ",
@@ -11040,7 +11040,7 @@
     "channel": "Hari Parshad Das",
     "url": "https://www.youtube.com/watch?v=hN104XlqZMY",
     "thumbnail": "https://img.youtube.com/vi/hN104XlqZMY/mqdefault.jpg",
-    "has_transcript": false
+    "has_transcript": true
   },
   {
     "id": "kHRsHuOMUgA",
@@ -11074,7 +11074,7 @@
     "channel": "Hari Parshad Das",
     "url": "https://www.youtube.com/watch?v=DHTXJNUElrA",
     "thumbnail": "https://img.youtube.com/vi/DHTXJNUElrA/mqdefault.jpg",
-    "has_transcript": false
+    "has_transcript": true
   },
   {
     "id": "vwn_9Pj3yn0",
@@ -13489,5 +13489,22 @@
     "url": "https://www.youtube.com/watch?v=0dFhSxhLTIs",
     "thumbnail": "https://img.youtube.com/vi/0dFhSxhLTIs/mqdefault.jpg",
     "has_transcript": true
+  },
+  {
+    "id": "RtIhzJYIQPs",
+    "yt_id": "RtIhzJYIQPs",
+    "catalog_id": "HPD0757",
+    "speaker": "HG Hari Parshad Das",
+    "language": "English",
+    "index": 757,
+    "title": "27th Dec. 2026 | The Path of Dharma and Devotion By Hari Parshad Prabhu.",
+    "category": "Community Discourses",
+    "subcategory": "Temple & Special Classes",
+    "upload_date": "2026-12-28",
+    "duration": "1:47:59",
+    "channel": "Radha Gopinath Media - ISKCON Desire Tree",
+    "url": "https://www.youtube.com/watch?v=RtIhzJYIQPs",
+    "thumbnail": "https://img.youtube.com/vi/RtIhzJYIQPs/mqdefault.jpg",
+    "has_transcript": false
   }
 ]
